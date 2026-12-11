@@ -9,6 +9,7 @@ import {
 } from './data/labels';
 import { byteLength, filterMarkup } from './core/sanitizer';
 import { renderStaffView } from './core/staffView';
+import BulletinDesk from './bulletin/BulletinDesk';
 import {
   clearState,
   loadState,
@@ -17,6 +18,8 @@ import {
   type DeskState,
   type PublishedRecord,
 } from './core/storage';
+
+type Workbench = 'desk' | 'bulletin';
 
 type Phase = keyof Counters;
 
@@ -55,7 +58,7 @@ function keyOf(labelId: string, revisionId: string): string {
   return `${labelId}:${revisionId}`;
 }
 
-export default function App() {
+function LabelDesk() {
   const [state, setState] = useState<DeskState>(loadState);
   const [labelId, setLabelId] = useState(LABELS[0].id);
   const [revisionId, setRevisionId] = useState(LABELS[0].revisions[0].id);
@@ -375,5 +378,30 @@ export default function App() {
         </ul>
       </section>
     </main>
+  );
+}
+
+export default function App() {
+  const [workbench, setWorkbench] = useState<Workbench>('desk');
+  return (
+    <>
+      <nav className="workbench-switch" aria-label="工作台切换">
+        <button
+          type="button"
+          className={workbench === 'desk' ? 'on' : ''}
+          onClick={() => setWorkbench('desk')}
+        >
+          展签发布台
+        </button>
+        <button
+          type="button"
+          className={workbench === 'bulletin' ? 'on' : ''}
+          onClick={() => setWorkbench('bulletin')}
+        >
+          巡展副本接收
+        </button>
+      </nav>
+      {workbench === 'desk' ? <LabelDesk /> : <BulletinDesk />}
+    </>
   );
 }
